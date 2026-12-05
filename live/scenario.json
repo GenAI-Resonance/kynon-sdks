@@ -1,0 +1,17 @@
+{
+  "about": "The live gate every SDK runs against a RUNNING deployment, as ONE shared scenario so the SDKs cannot drift (sdk-design §9). Each SDK ships a runner that signs in as a throwaway account, drives these legs in this order and prints one JSON line per leg: {\"leg\": <id>, \"ok\": <bool>, \"detail\": <text>}. The backend's tests/live/live_gate_sdk_runner.py makes the account, runs the runner, and fails when a leg is missing, unlisted or not ok. Cost: ONE model turn (leg chat_stream); everything else is free of model spend.",
+  "legs": [
+    {"id": "signin", "what": "sign-in through the SDK holds an access and a refresh token"},
+    {"id": "chat_stream", "what": "a chat turn on the stream begins with `turn` and ends with `done`"},
+    {"id": "tool_pairs", "what": "every tool_start has its tool_end"},
+    {"id": "turn_stored", "what": "the session reads back at least two messages (queried, not streamed)"},
+    {"id": "pagination_pages", "what": "listing chats 2 at a time walks at least two pages (counted at the transport) and finds the first chat"},
+    {"id": "pagination_all", "what": "all four chats are reached through the pages"},
+    {"id": "key_reads", "what": "a key made by the SDK reads the member's chats"},
+    {"id": "key_refused", "what": "a key minting a key is the typed key-not-allowed error (403)"},
+    {"id": "not_found", "what": "an unknown chat is the typed not-found error (404)"},
+    {"id": "refresh_calls", "what": "eight concurrent calls on a stale token all succeed"},
+    {"id": "refresh_single_flight", "what": "exactly one POST /auth/refresh was made for them (counted at the transport)"},
+    {"id": "still_signed_in", "what": "the account is still signed in after the refresh (no theft revocation)"}
+  ]
+}
