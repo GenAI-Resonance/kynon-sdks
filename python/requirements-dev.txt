@@ -1,0 +1,5 @@
+httpx==0.28.1
+pydantic[email]==2.12.5
+pytest==8.4.2
+datamodel-code-generator==0.28.5
+ruff==0.14.0

@@ -1,0 +1,6 @@
+Kynon SDKs
+Copyright 2026 GenAI Resonance LLP
+
+This product includes software developed at GenAI Resonance LLP. It is licensed under the Apache License, Version 2.0.
+The SDK depends on httpx (BSD-3-Clause) and pydantic (MIT); its models are generated with datamodel-code-generator
+(MIT), whose output is ours.
