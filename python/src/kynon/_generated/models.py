@@ -727,7 +727,7 @@ class DoneEvent(Model):
     chat_gone: bool | None = None
     consent_required: dict[str, Any] | None = None
     detached: bool | None = None
-    error: str | None = None
+    error: str | dict[str, Any] | None = None
     job_id: str | None = None
     type: Literal['done']
     unread_additions: list[dict[str, Any]] | None = None

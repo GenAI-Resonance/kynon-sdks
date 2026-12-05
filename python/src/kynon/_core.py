@@ -99,7 +99,7 @@ def _prepare(base_url: str, op: Operation, tokens: _Tokens, idem: str | None, kw
     elif kw.get("body") is not None:
         body = kw["body"]
         req["json"] = (
-            body.model_dump(mode="json", exclude_none=True, by_alias=True) if hasattr(body, "model_dump") else body
+            body.model_dump(mode="json", exclude_unset=True, by_alias=True) if hasattr(body, "model_dump") else body
         )
     return req
 
@@ -141,7 +141,7 @@ def _delay(attempt: int, resp: httpx.Response | None) -> float:
     after = resp.headers.get("Retry-After") if resp is not None else None
     try:
         if after is not None:
-            return min(float(after), _MAX_WAIT_S)
+            return max(0.0, min(float(after), _MAX_WAIT_S))
     except ValueError:
         pass
     return min(0.5 * (2**attempt), 8.0) * (0.5 + random.random() / 2)
@@ -176,8 +176,6 @@ def _next_args(op: Operation, kw: dict[str, Any], page: Any, got: int) -> dict[s
             return None
         total = _item(page, spec.get("total"))
         if total is not None and start + got >= total:
-            return None
-        if total is None and query.get("limit") and got < int(query["limit"]):
             return None
         query["offset"] = start + got
     return {**kw, "query": query}
@@ -226,14 +224,18 @@ class SyncCore:
                 return True
             if not self.tokens.refresh:
                 return False
-            resp = self._http.post(
-                f"{self.base_url}/api/v1/auth/refresh",
-                json={"refresh_token": self.tokens.refresh},
-                headers={"User-Agent": USER_AGENT},
-            )
-            if resp.status_code >= 400:
+            try:
+                resp = self._http.post(
+                    f"{self.base_url}/api/v1/auth/refresh",
+                    json={"refresh_token": self.tokens.refresh},
+                    headers={"User-Agent": USER_AGENT},
+                )
+                answer = resp.json() if resp.status_code < 400 else None
+            except (httpx.HTTPError, ValueError) as e:
+                raise errors.ConnectionFailed(f"refresh: {type(e).__name__}") from e
+            if not isinstance(answer, dict):
                 return False
-            self.tokens.store(resp.json())
+            self.tokens.store(answer)
             return True
 
     # -- calls ------------------------------------------------------------------------------------------------------
@@ -287,7 +289,7 @@ class SyncCore:
                 resp = ctx.__enter__()
             except httpx.HTTPError as e:
                 raise errors.ConnectionFailed(f"{op.name}: {type(e).__name__}") from e
-            if resp.status_code == 401 and not refreshed and not self.tokens.is_key:
+            if resp.status_code == 401 and not refreshed and not self.tokens.is_key and op.reach != "open":
                 refreshed = True
                 resp.read()
                 ctx.__exit__(None, None, None)
@@ -348,14 +350,18 @@ class AsyncCore:
                 return True
             if not self.tokens.refresh:
                 return False
-            resp = await self._http.post(
-                f"{self.base_url}/api/v1/auth/refresh",
-                json={"refresh_token": self.tokens.refresh},
-                headers={"User-Agent": USER_AGENT},
-            )
-            if resp.status_code >= 400:
+            try:
+                resp = await self._http.post(
+                    f"{self.base_url}/api/v1/auth/refresh",
+                    json={"refresh_token": self.tokens.refresh},
+                    headers={"User-Agent": USER_AGENT},
+                )
+                answer = resp.json() if resp.status_code < 400 else None
+            except (httpx.HTTPError, ValueError) as e:
+                raise errors.ConnectionFailed(f"refresh: {type(e).__name__}") from e
+            if not isinstance(answer, dict):
                 return False
-            self.tokens.store(resp.json())
+            self.tokens.store(answer)
             return True
 
     async def call(self, op: Operation, **kw: Any) -> Any:
@@ -408,7 +414,7 @@ class AsyncCore:
                 resp = await ctx.__aenter__()
             except httpx.HTTPError as e:
                 raise errors.ConnectionFailed(f"{op.name}: {type(e).__name__}") from e
-            if resp.status_code == 401 and not refreshed and not self.tokens.is_key:
+            if resp.status_code == 401 and not refreshed and not self.tokens.is_key and op.reach != "open":
                 refreshed = True
                 await resp.aread()
                 await ctx.__aexit__(None, None, None)

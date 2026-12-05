@@ -245,7 +245,7 @@ def test_offset_with_total_pages_until_the_total(client, server):
     assert got == ["s0", "s1", "s2", "s3", "s4"] and server.count("GET", "/api/v1/automation/sessions") == 3
 
 
-def test_a_bare_list_ends_at_a_short_page(client, server, loose):
+def test_a_bare_list_ends_at_an_empty_page(client, server, loose):
     def runs(req):
         off = int(req.url.params.get("offset", 0))
         return js(200, [{"run_id": f"r{i}"} for i in range(off, min(off + 3, 7))])

@@ -485,7 +485,7 @@ OPS: dict[str, Operation] = {
     'knowledge.search': Operation(
         name='knowledge.search', method='POST', path='/api/v1/knowledge/search', reach='token',
         kind='json', model=m.SearchOut, pagination=None,
-        idempotent=True, idempotency_key=None, deprecated=False,
+        idempotent=False, idempotency_key=None, deprecated=False,
         multipart=False, query_names={},
     ),
     'llm.active.delete': Operation(
@@ -1210,7 +1210,7 @@ OPS: dict[str, Operation] = {
     ),
     'skills.list': Operation(
         name='skills.list', method='GET', path='/api/v1/skills', reach='token',
-        kind='json', model=m.SkillListResponse, pagination={'items': 'items', 'style': 'offset', 'total': 'total'},
+        kind='json', model=m.SkillListResponse, pagination={'items': 'items', 'style': 'offset'},
         idempotent=False, idempotency_key=None, deprecated=False,
         multipart=False, query_names={},
     ),

@@ -4228,6 +4228,10 @@
                 "type": "string"
               },
               {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
                 "type": "null"
               }
             ],
@@ -31756,7 +31760,6 @@
           "knowledge"
         ],
         "x-sdk": {
-          "idempotent": true,
           "method": "search",
           "reach": "token",
           "resource": "knowledge"
@@ -41588,8 +41591,7 @@
           "method": "list",
           "pagination": {
             "items": "items",
-            "style": "offset",
-            "total": "total"
+            "style": "offset"
           },
           "reach": "token",
           "resource": "skills"
