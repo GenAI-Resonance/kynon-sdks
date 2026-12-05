@@ -35,11 +35,13 @@ for event in client.chat.stream({"query": "Summarise today's alerts"}):
 
 ## Versions
 
-SDK `X.Y.Z` targets API `X.Y`; `Z` is SDK-only fixes. `client.check_api_version()` warns when the server is older.
+The SDK has its own semantic version (`0.2.0`, from `0.2.0`) and declares the API versions it supports: `kynon.SUPPORTED_API`
+(`>=0.139,<1.0`; the API only adds in minor versions, so a newer minor is fine). `client.check_api_version()` returns the
+server's API version and warns when it is outside that range.
 
-| SDK | API | First backend serving it |
+| SDK | Supported API | First backend serving the minimum |
 |---|---|---|
-| 0.139.0 | 0.139 | kynon-backend 8.2.5 |
+| 0.2.0 | >=0.139, <1.0 | kynon-backend 8.2.5 |
 
 ## Development
 

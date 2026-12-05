@@ -436,3 +436,17 @@ def test_a_deprecated_operation_warns():
         warnings.simplefilter("always")
         _warn_deprecated(op)
     assert w and issubclass(w[0].category, DeprecationWarning)
+
+
+def test_check_api_version_warns_outside_the_supported_range(server, client):
+    import warnings
+
+    import kynon
+
+    assert kynon.SUPPORTED_API == ">=0.139,<1.0"
+    for served, warns in [("0.139.0", False), ("0.140.2", False), ("0.138.9", True), ("1.0.0", True)]:
+        server.on("GET", "/", js(200, {"api_version": served}))
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            assert client.check_api_version() == served
+        assert bool(seen) is warns, served

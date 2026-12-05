@@ -5,9 +5,20 @@ Copyright © 2026 GenAI Resonance LLP. Licensed under the Apache License, Versio
 """
 
 from kynon import errors
-from kynon.client import API_VERSION, AsyncKynon, Kynon
+from kynon.client import API_VERSION, MIN_API_VERSION, SUPPORTED_API, AsyncKynon, Kynon
 from kynon.errors import *  # noqa: F401,F403
 from kynon.events import ChatStreamEvent, SseEvent, UnknownEvent
 
-__version__ = "0.139.0"
-__all__ = ["API_VERSION", "AsyncKynon", "ChatStreamEvent", "Kynon", "SseEvent", "UnknownEvent", "errors", "__version__"]
+__version__ = "0.2.0"
+__all__ = [
+    "API_VERSION",
+    "MIN_API_VERSION",
+    "SUPPORTED_API",
+    "AsyncKynon",
+    "ChatStreamEvent",
+    "Kynon",
+    "SseEvent",
+    "UnknownEvent",
+    "errors",
+    "__version__",
+]

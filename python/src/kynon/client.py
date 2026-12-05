@@ -12,8 +12,12 @@ from kynon import errors
 from kynon._core import AsyncCore, SyncCore, _env, _Tokens
 from kynon._generated.resources import AsyncResources, Resources
 
-#: The API version (major.minor) this SDK was generated for (sdk-design §4: SDK X.Y.Z targets API X.Y).
-API_VERSION = "0.139"
+#: The API versions this SDK supports (sdk-design §4): the one it was generated from is the minimum, because the API
+#: only adds in minor versions, and a new major version (1.0) is outside the range.
+MIN_API_VERSION = "0.139"
+MAX_API_VERSION_EXCLUSIVE = "1.0"
+API_VERSION = MIN_API_VERSION
+SUPPORTED_API = f">={MIN_API_VERSION},<{MAX_API_VERSION_EXCLUSIVE}"
 
 
 def _config(api_key: str | None, base_url: str | None, access_token: str | None, refresh_token: str | None):
@@ -26,12 +30,17 @@ def _config(api_key: str | None, base_url: str | None, access_token: str | None,
     return url, _Tokens(key, access_token, refresh_token)
 
 
-def _older(server: str, mine: str = API_VERSION) -> bool:
+def _mm(v: str) -> tuple[int, int] | None:
     try:
-        s = tuple(int(x) for x in server.split(".")[:2])
-        return s < tuple(int(x) for x in mine.split(".")[:2])
+        major, minor = (int(x) for x in v.split(".")[:2])
+        return major, minor
     except ValueError:
-        return False
+        return None
+
+
+def _supported(server: str) -> bool:
+    got, lo, hi = _mm(server), _mm(MIN_API_VERSION), _mm(MAX_API_VERSION_EXCLUSIVE)
+    return got is None or (lo <= got < hi)  # type: ignore[operator]
 
 
 class Kynon(Resources):
@@ -64,10 +73,10 @@ class Kynon(Resources):
         return self
 
     def check_api_version(self) -> str:
-        """The server's API version; warns once when it is older than the one this SDK targets."""
+        """The server's API version; warns when it is outside the range this SDK supports (`SUPPORTED_API`)."""
         got = str((self.server.info() or {}).get("api_version", ""))
-        if got and _older(got):
-            warnings.warn(f"the server speaks API {got}; this SDK targets {API_VERSION}", stacklevel=2)
+        if got and not _supported(got):
+            warnings.warn(f"the server speaks API {got}; this SDK supports API {SUPPORTED_API}", stacklevel=2)
         return got
 
     def close(self) -> None:

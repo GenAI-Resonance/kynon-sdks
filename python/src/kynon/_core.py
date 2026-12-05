@@ -30,7 +30,7 @@ from kynon import errors
 from kynon._ops import Operation
 from kynon.events import FrameParser, chat_event, frames, sse_event
 
-USER_AGENT = "kynon-python/0.139.0"
+USER_AGENT = "kynon-python/0.2.0"
 _MAX_WAIT_S = 60.0
 _REFRESH_AHEAD_S = 30.0
 _ADAPTERS: dict[str, TypeAdapter[Any]] = {}
